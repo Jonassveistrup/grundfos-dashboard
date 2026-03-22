@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grundfos Digital Competitive Intelligence Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --grundfos-blue: #0068B4;
+    --grundfos-dark: #003A5D;
+    --grundfos-teal: #00A3A1;
+    --grundfos-light-teal: #00C4B3;
+    --grundfos-bg: #F4F7FA;
+    --grundfos-card: #FFFFFF;
+    --grundfos-text: #1A2B3C;
+    --grundfos-muted: #6B7D8E;
+    --grundfos-border: #E2E8F0;
+    --grundfos-accent: #FF6B35;
+    --xylem-color: #5B8DEF;
+    --pentair-color: #FFB347;
+    --wilo-color: #77DD77;
+    --flowserve-color: #C9A0DC;
+    --ksb-color: #AAAAAA;
+    --shadow-sm: 0 1px 3px rgba(0,58,93,0.06), 0 1px 2px rgba(0,58,93,0.04);
+    --shadow-md: 0 4px 14px rgba(0,58,93,0.08), 0 2px 6px rgba(0,58,93,0.04);
+    --shadow-lg: 0 10px 30px rgba(0,58,93,0.10), 0 4px 10px rgba(0,58,93,0.05);
+    --radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--grundfos-bg);
+    color: var(--grundfos-text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: linear-gradient(135deg, var(--grundfos-dark) 0%, var(--grundfos-blue) 50%, var(--grundfos-teal) 100%);
+    color: #fff;
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -10%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(0,163,161,0.15) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -30%;
+    left: -5%;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 40px 40px 36px;
+    position: relative;
+    z-index: 1;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .logo-area {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .logo-mark {
+    width: 48px;
+    height: 48px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .logo-text {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0.9;
+  }
+  .header-badge {
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.18);
+    padding: 8px 18px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+  }
+  .header h1 {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+  .header p {
+    font-size: 15px;
+    opacity: 0.8;
+    font-weight: 400;
+    max-width: 600px;
+  }
+
+  /* ── Layout ── */
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 32px 40px 60px;
+  }
+
+  /* ── KPI Cards ── */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 32px;
+  }
+  .kpi-card {
+    background: var(--grundfos-card);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    box-shadow: var(--shadow-md);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid var(--grundfos-border);
+  }
+  .kpi-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+  }
+  .kpi-card:nth-child(1)::before { background: linear-gradient(90deg, var(--grundfos-blue), var(--grundfos-teal)); }
+  .kpi-card:nth-child(2)::before { background: linear-gradient(90deg, var(--grundfos-teal), var(--grundfos-light-teal)); }
+  .kpi-card:nth-child(3)::before { background: linear-gradient(90deg, #00C4B3, #77DD77); }
+  .kpi-card:nth-child(4)::before { background: linear-gradient(90deg, var(--grundfos-blue), #5B8DEF); }
+  .kpi-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    margin-bottom: 16px;
+  }
+  .kpi-card:nth-child(1) .kpi-icon { background: rgba(0,104,180,0.08); color: var(--grundfos-blue); }
+  .kpi-card:nth-child(2) .kpi-icon { background: rgba(0,163,161,0.08); color: var(--grundfos-teal); }
+  .kpi-card:nth-child(3) .kpi-icon { background: rgba(0,196,179,0.08); color: #00A88F; }
+  .kpi-card:nth-child(4) .kpi-icon { background: rgba(0,104,180,0.08); color: var(--grundfos-blue); }
+  .kpi-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--grundfos-muted);
+    margin-bottom: 6px;
+  }
+  .kpi-value {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--grundfos-text);
+    letter-spacing: -1px;
+    line-height: 1.1;
+  }
+  .kpi-sub {
+    font-size: 13px;
+    color: var(--grundfos-muted);
+    margin-top: 6px;
+    font-weight: 400;
+  }
+  .kpi-sub .highlight {
+    color: var(--grundfos-teal);
+    font-weight: 600;
+  }
+
+  /* ── Chart Grid ── */
+  .chart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+  .chart-card {
+    background: var(--grundfos-card);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--grundfos-border);
+    transition: box-shadow 0.2s ease;
+  }
+  .chart-card:hover { box-shadow: var(--shadow-lg); }
+  .chart-card.full-width {
+    grid-column: 1 / -1;
+  }
+  .chart-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--grundfos-text);
+    margin-bottom: 4px;
+  }
+  .chart-subtitle {
+    font-size: 13px;
+    color: var(--grundfos-muted);
+    margin-bottom: 20px;
+    font-weight: 400;
+  }
+  .chart-container {
+    position: relative;
+    width: 100%;
+  }
+  .chart-container canvas {
+    width: 100% !important;
+  }
+
+  /* ── Insights Section ── */
+  .insights-section {
+    margin-top: 8px;
+  }
+  .insights-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .insight-card {
+    background: var(--grundfos-card);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--grundfos-border);
+    border-top: 4px solid transparent;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .insight-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+  .insight-card.strength { border-top-color: var(--grundfos-teal); }
+  .insight-card.opportunity { border-top-color: var(--grundfos-blue); }
+  .insight-card.action { border-top-color: var(--grundfos-accent); }
+  .insight-card h3 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .insight-card h3 .badge {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 3px 10px;
+    border-radius: 100px;
+  }
+  .strength h3 .badge { background: rgba(0,163,161,0.1); color: var(--grundfos-teal); }
+  .opportunity h3 .badge { background: rgba(0,104,180,0.1); color: var(--grundfos-blue); }
+  .action h3 .badge { background: rgba(255,107,53,0.1); color: var(--grundfos-accent); }
+  .insight-card p {
+    font-size: 14px;
+    color: var(--grundfos-muted);
+    line-height: 1.7;
+  }
+  .insight-card p strong { color: var(--grundfos-text); }
+
+  /* ── Section Titles ── */
+  .section-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--grundfos-text);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::before {
+    content: '';
+    width: 4px;
+    height: 24px;
+    background: linear-gradient(180deg, var(--grundfos-blue), var(--grundfos-teal));
+    border-radius: 2px;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center;
+    padding: 32px 40px;
+    color: var(--grundfos-muted);
+    font-size: 13px;
+    border-top: 1px solid var(--grundfos-border);
+    background: var(--grundfos-card);
+  }
+  .footer strong { color: var(--grundfos-text); }
+
+  /* ── Legend Dot ── */
+  .legend-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: var(--grundfos-muted);
+  }
+  .legend-inline span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 1100px) {
+    .chart-grid { grid-template-columns: 1fr; }
+    .insights-grid { grid-template-columns: 1fr; }
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .kpi-row { grid-template-columns: 1fr; }
+    .header-inner { padding: 28px 20px; }
+    .container { padding: 20px; }
+    .header h1 { font-size: 24px; }
+    .header-top { flex-direction: column; align-items: flex-start; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ HEADER ═══════════════════ -->
+<header class="header">
+  <div class="header-inner">
+    <div class="header-top">
+      <div class="logo-area">
+        <div class="logo-mark">G</div>
+        <div class="logo-text">Grundfos</div>
+      </div>
+      <div class="header-badge">Data: Sep 2025 – Feb 2026 &nbsp;|&nbsp; Source: SimilarWeb</div>
+    </div>
+    <h1>Digital Competitive Intelligence Dashboard</h1>
+    <p>Comprehensive traffic and engagement analysis — Grundfos vs. Xylem, Pentair, Wilo, Flowserve, and KSB Group</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ═══════════════════ KPI CARDS ═══════════════════ -->
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-icon">🌐</div>
+      <div class="kpi-label">Global Rank</div>
+      <div class="kpi-value">#34,755</div>
+      <div class="kpi-sub"><span class="highlight">2.1x higher</span> than nearest competitor</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">📊</div>
+      <div class="kpi-label">Avg Monthly Visits</div>
+      <div class="kpi-value">587.6K</div>
+      <div class="kpi-sub"><span class="highlight">+67%</span> vs. Xylem (2nd place)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">🎯</div>
+      <div class="kpi-label">Bounce Rate</div>
+      <div class="kpi-value">36.3%</div>
+      <div class="kpi-sub"><span class="highlight">Best in class</span> — lowest among peers</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">🔍</div>
+      <div class="kpi-label">Search Traffic Share</div>
+      <div class="kpi-value">58.5%</div>
+      <div class="kpi-sub"><span class="highlight">Strong SEO</span> — organic + paid search</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ CHARTS ROW 1 ═══════════════════ -->
+  <div class="chart-grid">
+
+    <!-- Average Monthly Visits -->
+    <div class="chart-card">
+      <div class="chart-title">Average Monthly Visits</div>
+      <div class="chart-subtitle">6-month average (Sep 2025 – Feb 2026) — all domains</div>
+      <div class="chart-container"><canvas id="chartVisits"></canvas></div>
+    </div>
+
+    <!-- Monthly Visits Trend -->
+    <div class="chart-card">
+      <div class="chart-title">Monthly Visits Trend</div>
+      <div class="chart-subtitle">Month-over-month traffic trajectory</div>
+      <div class="chart-container"><canvas id="chartTrend"></canvas></div>
+    </div>
+
+    <!-- Bounce Rate -->
+    <div class="chart-card">
+      <div class="chart-title">Bounce Rate Comparison</div>
+      <div class="chart-subtitle">Lower is better — 6-month average</div>
+      <div class="chart-container"><canvas id="chartBounce"></canvas></div>
+    </div>
+
+    <!-- Global Rank -->
+    <div class="chart-card">
+      <div class="chart-title">Global Rank Comparison</div>
+      <div class="chart-subtitle">Lower rank = more popular website</div>
+      <div class="chart-container"><canvas id="chartRank"></canvas></div>
+    </div>
+
+    <!-- Traffic Sources -->
+    <div class="chart-card full-width">
+      <div class="chart-title">Desktop Traffic Sources Breakdown</div>
+      <div class="chart-subtitle">Channel distribution (Dec 2025 – Feb 2026) — percentage of total desktop visits</div>
+      <div class="legend-inline">
+        <span><i class="legend-dot" style="background:#0068B4"></i> Search</span>
+        <span><i class="legend-dot" style="background:#00A3A1"></i> Direct</span>
+        <span><i class="legend-dot" style="background:#5B8DEF"></i> Referrals</span>
+        <span><i class="legend-dot" style="background:#FFB347"></i> Social</span>
+        <span><i class="legend-dot" style="background:#C9A0DC"></i> Display Ads</span>
+        <span><i class="legend-dot" style="background:#FF6B35"></i> Email</span>
+      </div>
+      <div class="chart-container"><canvas id="chartSources"></canvas></div>
+    </div>
+
+    <!-- Geographic Distribution -->
+    <div class="chart-card">
+      <div class="chart-title">Grundfos — Geographic Distribution</div>
+      <div class="chart-subtitle">Top 5 countries by traffic share</div>
+      <div class="chart-container"><canvas id="chartGeo"></canvas></div>
+    </div>
+
+    <!-- Unique Visitors -->
+    <div class="chart-card">
+      <div class="chart-title">Average Monthly Unique Visitors</div>
+      <div class="chart-subtitle">Deduplicated audience (Sep 2025 – Feb 2026)</div>
+      <div class="chart-container"><canvas id="chartUnique"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ INSIGHTS ═══════════════════ -->
+  <div class="insights-section">
+    <div class="section-title">Key Strategic Insights</div>
+    <div class="insights-grid">
+      <div class="insight-card strength">
+        <h3><span class="badge">Strength</span> Digital Market Leadership</h3>
+        <p>Grundfos commands <strong>587.6K monthly visits</strong> — nearly double Xylem's 350.5K and more than 5x Flowserve's 102.3K. Combined with the <strong>lowest bounce rate (36.3%)</strong>, Grundfos is not only attracting the most traffic but also the highest-quality visitors in the industry.</p>
+      </div>
+      <div class="insight-card strength">
+        <h3><span class="badge">Strength</span> Global Diversification</h3>
+        <p>Grundfos's traffic is spread across <strong>5+ major markets</strong> with no single country exceeding 14%. This contrasts sharply with Xylem, where the US alone drives <strong>42.8%</strong> of traffic — making Grundfos more resilient to regional fluctuations.</p>
+      </div>
+      <div class="insight-card opportunity">
+        <h3><span class="badge">Opportunity</span> US Market Penetration</h3>
+        <p>While global diversification is a strength, Xylem's <strong>42.8% US concentration</strong> signals an opportunity. Grundfos's US share is only <strong>13.6%</strong>. Targeted North American campaigns could capture significant incremental traffic.</p>
+      </div>
+      <div class="insight-card opportunity">
+        <h3><span class="badge">Opportunity</span> Direct Traffic Growth</h3>
+        <p>Flowserve (43.2%) and Xylem (40.0%) have higher direct traffic shares than Grundfos (34.2%). Investing in <strong>brand awareness campaigns</strong> and building habitual site usage (e.g., partner portals, product configurators) could boost direct navigation.</p>
+      </div>
+      <div class="insight-card action">
+        <h3><span class="badge">Action</span> Defend the Search Moat</h3>
+        <p>With <strong>58.5% of traffic from search</strong>, Grundfos must continuously monitor competitor keyword strategies — especially Wilo (60.6% search-dependent). Protect branded terms and expand non-branded content to maintain the SEO advantage.</p>
+      </div>
+      <div class="insight-card action">
+        <h3><span class="badge">Action</span> Activate Untapped Channels</h3>
+        <p>The entire industry under-invests in <strong>Social Media (&lt;1.5%)</strong> and <strong>Email (&lt;0.2%)</strong>. Grundfos can gain first-mover advantage through LinkedIn B2B campaigns, engineering community engagement, and targeted email nurture sequences.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════ FOOTER ═══════════════════ -->
+<div class="footer">
+  <strong>Grundfos Digital Competitive Intelligence</strong> &nbsp;|&nbsp; Data sourced from SimilarWeb API &nbsp;|&nbsp; Analysis period: September 2025 – February 2026 &nbsp;|&nbsp; Prepared by Manus AI
+</div>
+
+<!-- ═══════════════════ CHART.JS ═══════════════════ -->
+<script>
+// ── Color Palette ──
+const COLORS = {
+  grundfos: '#0068B4',
+  grundfosTeal: '#00A3A1',
+  xylem: '#5B8DEF',
+  pentair: '#FFB347',
+  wilo: '#77DD77',
+  flowserve: '#C9A0DC',
+  ksb: '#CCCCCC',
+};
+const BAR_COLORS = [COLORS.grundfos, COLORS.xylem, COLORS.pentair, COLORS.wilo, COLORS.flowserve, COLORS.ksb];
+const BAR_BORDERS = BAR_COLORS.map(c => c);
+
+// ── Shared Defaults ──
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.font.size = 12;
+Chart.defaults.color = '#6B7D8E';
+Chart.defaults.plugins.legend.display = false;
+Chart.defaults.plugins.tooltip.backgroundColor = '#1A2B3C';
+Chart.defaults.plugins.tooltip.titleFont = { weight: '600', size: 13 };
+Chart.defaults.plugins.tooltip.bodyFont = { size: 12 };
+Chart.defaults.plugins.tooltip.padding = 12;
+Chart.defaults.plugins.tooltip.cornerRadius = 10;
+Chart.defaults.plugins.tooltip.displayColors = true;
+Chart.defaults.plugins.tooltip.boxPadding = 4;
+
+const GRID_OPTS = {
+  color: 'rgba(226,232,240,0.7)',
+  drawBorder: false,
+};
+const TICK_OPTS = { padding: 8 };
+
+const LABELS_5 = ['Grundfos', 'Xylem', 'Pentair', 'Wilo', 'Flowserve'];
+const LABELS_6 = ['Grundfos', 'Xylem', 'Pentair', 'Wilo', 'Flowserve', 'KSB*'];
+
+// ═══════════════════ 1. Average Monthly Visits ═══════════════════
+new Chart(document.getElementById('chartVisits'), {
+  type: 'bar',
+  data: {
+    labels: LABELS_6,
+    datasets: [{
+      data: [587594, 350549, 273569, 203750, 102337, 0],
+      backgroundColor: BAR_COLORS.map((c, i) => i === 0 ? c : c + 'CC'),
+      borderColor: BAR_BORDERS,
+      borderWidth: 2,
+      borderRadius: 8,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    aspectRatio: 1.6,
+    scales: {
+      y: {
+        beginAtZero: true,
+        grid: GRID_OPTS,
+        ticks: { ...TICK_OPTS, callback: v => (v/1000).toFixed(0) + 'K' }
+      },
+      x: { grid: { display: false }, ticks: { ...TICK_OPTS, font: { weight: (ctx) => ctx.index === 0 ? '700' : '400' } } }
+    },
+    plugins: {
+      tooltip: {
+        callbacks: { label: ctx => ctx.parsed.y === 0 ? 'Data Unavailable' : ctx.parsed.y.toLocaleString() + ' visits/mo' }
+      }
+    }
+  }
+});
+
+// ═══════════════════ 2. Monthly Visits Trend ═══════════════════
+const MONTHS = ['Sep 25', 'Oct 25', 'Nov 25', 'Dec 25', 'Jan 26', 'Feb 26'];
+function trendDS(label, data, color, bold) {
+  return {
+    label,
+    data,
+    borderColor: color,
+    backgroundColor: color + '18',
+    borderWidth: bold ? 3.5 : 2,
+    pointRadius: bold ? 5 : 3,
+    pointBackgroundColor: color,
+    pointBorderColor: '#fff',
+    pointBorderWidth: bold ? 2 : 1,
+    tension: 0.35,
+    fill: bold,
+  };
+}
+new Chart(document.getElementById('chartTrend'), {
+  type: 'line',
+  data: {
+    labels: MONTHS,
+    datasets: [
+      trendDS('Grundfos', [596854,639223,575494,517916,611234,584841], COLORS.grundfos, true),
+      trendDS('Xylem', [324938,383549,334418,336392,341736,382258], COLORS.xylem, false),
+      trendDS('Pentair', [318490,309942,264850,238926,274433,234772], COLORS.pentair, false),
+      trendDS('Wilo', [206866,209007,203689,192049,217831,193058], COLORS.wilo, false),
+      trendDS('Flowserve', [87707,101617,97534,109800,120590,96774], COLORS.flowserve, false),
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    aspectRatio: 1.6,
+    interaction: { mode: 'index', intersect: false },
+    scales: {
+      y: { beginAtZero: false, grid: GRID_OPTS, ticks: { ...TICK_OPTS, callback: v => (v/1000).toFixed(0) + 'K' } },
+      x: { grid: { display: false }, ticks: TICK_OPTS }
+    },
+    plugins: {
+      legend: { display: true, position: 'bottom', labels: { usePointStyle: true, pointStyle: 'circle', padding: 16, font: { size: 11 } } },
+      tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.parsed.y.toLocaleString() } }
+    }
+  }
+});
+
+// ═══════════════════ 3. Bounce Rate ═══════════════════
+new Chart(document.getElementById('chartBounce'), {
+  type: 'bar',
+  data: {
+    labels: ['Grundfos', 'Flowserve', 'Xylem', 'Wilo'],
+    datasets: [{
+      data: [36.3, 37.8, 39.5, 40.2],
+      backgroundColor: [COLORS.grundfos, COLORS.flowserve + 'CC', COLORS.xylem + 'CC', COLORS.wilo + 'CC'],
+      borderColor: [COLORS.grundfos, COLORS.flowserve, COLORS.xylem, COLORS.wilo],
+      borderWidth: 2,
+      borderRadius: 8,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: true,
+    aspectRatio: 1.6,
+    scales: {
+      x: { min: 30, max: 45, grid: GRID_OPTS, ticks: { ...TICK_OPTS, callback: v => v + '%' } },
+      y: { grid: { display: false }, ticks: { ...TICK_OPTS, font: { weight: (ctx) => ctx.index === 0 ? '700' : '400' } } }
+    },
+    plugins: {
+      tooltip: { callbacks: { label: ctx => ctx.parsed.x + '%' } }
+    }
+  }
+});
+
+// ═══════════════════ 4. Global Rank ═══════════════════
+new Chart(document.getElementById('chartRank'), {
+  type: 'bar',
+  data: {
+    labels: LABELS_5,
+    datasets: [{
+      data: [34755, 72430, 86370, 95814, 207798],
+      backgroundColor: BAR_COLORS.slice(0,5).map((c, i) => i === 0 ? c : c + 'CC'),
+      borderColor: BAR_COLORS.slice(0,5),
+      borderWidth: 2,
+      borderRadius: 8,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    aspectRatio: 1.6,
+    scales: {
+      y: { beginAtZero: true, reverse: false, grid: GRID_OPTS, ticks: { ...TICK_OPTS, callback: v => '#' + (v/1000).toFixed(0) + 'K' } },
+      x: { grid: { display: false }, ticks: { ...TICK_OPTS, font: { weight: (ctx) => ctx.index === 0 ? '700' : '400' } } }
+    },
+    plugins: {
+      tooltip: { callbacks: { label: ctx => 'Rank #' + ctx.parsed.y.toLocaleString() + ' (lower = better)' } }
+    }
+  }
+});
+
+// ═══════════════════ 5. Traffic Sources ═══════════════════
+const srcLabels = ['Grundfos', 'Xylem', 'Wilo', 'Flowserve'];
+const srcChannels = [
+  { label: 'Search', data: [58.5, 51.2, 60.6, 49.3], color: '#0068B4' },
+  { label: 'Direct', data: [34.2, 40.0, 31.6, 43.2], color: '#00A3A1' },
+  { label: 'Referrals', data: [4.9, 6.3, 5.4, 5.0], color: '#5B8DEF' },
+  { label: 'Social', data: [1.2, 1.2, 1.4, 1.5], color: '#FFB347' },
+  { label: 'Display Ads', data: [1.0, 1.2, 0.8, 1.0], color: '#C9A0DC' },
+  { label: 'Email', data: [0.1, 0.1, 0.2, 0.1], color: '#FF6B35' },
+];
+new Chart(document.getElementById('chartSources'), {
+  type: 'bar',
+  data: {
+    labels: srcLabels,
+    datasets: srcChannels.map(ch => ({
+      label: ch.label,
+      data: ch.data,
+      backgroundColor: ch.color + 'DD',
+      borderColor: ch.color,
+      borderWidth: 1,
+      borderRadius: 4,
+      borderSkipped: false,
+    }))
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    aspectRatio: 2.8,
+    scales: {
+      y: { stacked: true, max: 100, grid: GRID_OPTS, ticks: { ...TICK_OPTS, callback: v => v + '%' } },
+      x: { stacked: true, grid: { display: false }, ticks: { ...TICK_OPTS, font: { weight: (ctx) => ctx.index === 0 ? '700' : '400' } } }
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(1) + '%',
+          afterBody: function(items) {
+            if (items.length && items[0].dataIndex === 0) return ['', '★ Grundfos highlighted'];
+            return [];
+          }
+        }
+      }
+    }
+  }
+});
+
+// ═══════════════════ 6. Geographic Distribution ═══════════════════
+new Chart(document.getElementById('chartGeo'), {
+  type: 'bar',
+  data: {
+    labels: ['United States', 'India', 'Germany', 'France', 'United Kingdom'],
+    datasets: [{
+      data: [13.6, 9.1, 6.0, 5.7, 5.3],
+      backgroundColor: [
+        'rgba(0,104,180,0.9)',
+        'rgba(0,163,161,0.9)',
+        'rgba(0,196,179,0.85)',
+        'rgba(91,141,239,0.85)',
+        'rgba(255,179,71,0.85)',
+      ],
+      borderColor: ['#0068B4','#00A3A1','#00C4B3','#5B8DEF','#FFB347'],
+      borderWidth: 2,
+      borderRadius: 8,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: true,
+    aspectRatio: 1.6,
+    scales: {
+      x: { beginAtZero: true, max: 18, grid: GRID_OPTS, ticks: { ...TICK_OPTS, callback: v => v + '%' } },
+      y: { grid: { display: false }, ticks: TICK_OPTS }
+    },
+    plugins: {
+      tooltip: { callbacks: { label: ctx => ctx.parsed.x + '% of total traffic' } }
+    }
+  }
+});
+
+// ═══════════════════ 7. Unique Visitors ═══════════════════
+new Chart(document.getElementById('chartUnique'), {
+  type: 'bar',
+  data: {
+    labels: ['Grundfos', 'Xylem', 'Wilo', 'Flowserve'],
+    datasets: [{
+      data: [440137, 231035, 179088, 55194],
+      backgroundColor: [COLORS.grundfos, COLORS.xylem + 'CC', COLORS.wilo + 'CC', COLORS.flowserve + 'CC'],
+      borderColor: [COLORS.grundfos, COLORS.xylem, COLORS.wilo, COLORS.flowserve],
+      borderWidth: 2,
+      borderRadius: 8,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    aspectRatio: 1.6,
+    scales: {
+      y: { beginAtZero: true, grid: GRID_OPTS, ticks: { ...TICK_OPTS, callback: v => (v/1000).toFixed(0) + 'K' } },
+      x: { grid: { display: false }, ticks: { ...TICK_OPTS, font: { weight: (ctx) => ctx.index === 0 ? '700' : '400' } } }
+    },
+    plugins: {
+      tooltip: { callbacks: { label: ctx => ctx.parsed.y.toLocaleString() + ' unique visitors/mo' } }
+    }
+  }
+});
+</script>
+</body>
+</html>
